@@ -37,7 +37,7 @@ function createWindow(): BrowserWindow {
     frame: false,
     autoHideMenuBar: true,
     backgroundColor: '#ffffff',
-    title: 'Monarch学习平台',
+    title: '学习平台',
     icon: appIcon(),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
