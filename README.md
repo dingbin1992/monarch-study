@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/images/banner.png" alt="正贤学习平台" width="100%" />
+  <img src="docs/images/banner.png" alt="Monarch学习平台" width="100%" />
 </p>
 
-<h1 align="center">正贤学习平台</h1>
+<h1 align="center">Monarch学习平台</h1>
 
 <p align="center">
   面向小学 1-6 年级的本地桌面学习平台<br />
@@ -20,7 +20,7 @@
 
 ## 项目简介
 
-正贤学习平台是一款完全离线运行的小学学习桌面软件。题库、练习记录、错题本和打印数据都保存在本机，不依赖账号体系，也不会上传任何学习数据。
+Monarch学习平台是一款完全离线运行的小学学习桌面软件。题库、练习记录、错题本和打印数据都保存在本机，不依赖账号体系，也不会上传任何学习数据。
 
 主要面向家庭场景：一台电脑可以创建多个孩子账号，各自拥有独立的练习、考试、错题与统计；同时提供线下打印组卷，方便生成纸质练习卷、口算题卡、字帖和英语书写纸。
 
@@ -188,9 +188,9 @@ npm run dist:linux
 
 | 平台 | 命令 | 产物 |
 |---|---|---|
-| Windows | `npm run dist` / `npm run dist:win` | `正贤学习平台-<版本>-win-setup-x64.exe`（NSIS 安装包）、`正贤学习平台-<版本>-win-portable-x64.zip`（解压后直接运行） |
-| macOS | `npm run dist:mac` | `正贤学习平台-<版本>-mac-<arch>.dmg`、`正贤学习平台-<版本>-mac-<arch>.zip` |
-| Linux | `npm run dist:linux` | `正贤学习平台-<版本>-linux-<arch>.AppImage`、`正贤学习平台-<版本>-linux-<arch>.deb` |
+| Windows | `npm run dist` / `npm run dist:win` | `Monarch学习平台-<版本>-win-setup-x64.exe`（NSIS 安装包）、`Monarch学习平台-<版本>-win-portable-x64.zip`（解压后直接运行） |
+| macOS | `npm run dist:mac` | `Monarch学习平台-<版本>-mac-<arch>.dmg`、`Monarch学习平台-<版本>-mac-<arch>.zip` |
+| Linux | `npm run dist:linux` | `Monarch学习平台-<版本>-linux-<arch>.AppImage`、`Monarch学习平台-<版本>-linux-<arch>.deb` |
 
 macOS 签名与公证需要自备 Apple Developer 证书和凭据；未签名构建仅建议本机测试。Windows 未配置代码签名证书时同样会生成未签名安装包。
 
@@ -220,7 +220,7 @@ macOS 签名与公证需要自备 Apple Developer 证书和凭据；未签名构
 - `build/bank.db`：随仓库提供的题库，约 74,000 题，覆盖 1-6 年级语文、数学、英语。
 - `build/audio/`：英语词表发音库，供离线听力使用。
 - `build/asr/`：本地英语识别模型，不在仓库中；首次运行 `npm run dev` 时自动下载（约 45MB）。
-- 用户数据保存在系统应用数据目录（Windows：`%APPDATA%\正贤学习平台`，macOS：`~/Library/Application Support/正贤学习平台`，Linux：`~/.config/正贤学习平台`），包括用户、练习、考试、错题、模板与设置。仓库不包含任何用户数据。
+- 用户数据保存在系统应用数据目录（Windows：`%APPDATA%\Monarch学习平台`，macOS：`~/Library/Application Support/Monarch学习平台`，Linux：`~/.config/Monarch学习平台`），包括用户、练习、考试、错题、模板与设置。仓库不包含任何用户数据。
 
 ## 目录结构
 

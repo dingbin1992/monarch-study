@@ -1,6 +1,6 @@
 appId: com.zhengxian.study
-productName: 正贤学习平台
-copyright: Copyright © 2026 正贤学习平台
+productName: Monarch学习平台
+copyright: Copyright © 2026 Monarch学习平台
 
 directories:
   output: dist
@@ -45,7 +45,7 @@ win:
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
-  shortcutName: 正贤学习平台
+  shortcutName: Monarch学习平台
   artifactName: '${productName}-${version}-win-setup-${arch}.${ext}'
 
 # ---------------------------------------------------------------------------
@@ -73,7 +73,7 @@ linux:
   icon: build/icons
   executableName: monarch-study
   category: Education
-  maintainer: 正贤学习平台
+  maintainer: Monarch学习平台
   synopsis: 面向小学 1-6 年级的本地离线学习平台
   artifactName: '${productName}-${version}-linux-${arch}.${ext}'
   target:

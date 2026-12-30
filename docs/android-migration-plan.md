@@ -1,4 +1,4 @@
-# 正贤学习平台 Android 移植技术方案与改造清单
+# Monarch学习平台 Android 移植技术方案与改造清单
 
 > 基线版本：0.1.2（2026-12-30 代码盘点）  
 > 状态：方案稿。本轮只输出方案，不修改业务代码、不创建 Android 工程。  
@@ -321,7 +321,7 @@ import type { CapacitorConfig } from '@capacitor/cli'
 
 const config: CapacitorConfig = {
   appId: 'com.zhengxian.study',
-  appName: '正贤学习平台',
+  appName: 'Monarch学习平台',
   webDir: 'out-android', // Android 专用渲染层输出，不含 main/preload
   server: { androidScheme: 'https', cleartext: false },
   android: { allowMixedContent: false }
@@ -373,7 +373,7 @@ CI（可选，P5）：Ubuntu runner 安装 JDK 21 + Android SDK 36，执行 `npm
 
 ### A. 工程与构建
 
-- [ ] `+ capacitor.config.ts`：`appId: com.zhengxian.study`、`appName: 正贤学习平台`、`webDir` 指向 Android 专用产物、`androidScheme: 'https'`、`cleartext: false`。
+- [ ] `+ capacitor.config.ts`：`appId: com.zhengxian.study`、`appName: Monarch学习平台`、`webDir` 指向 Android 专用产物、`androidScheme: 'https'`、`cleartext: false`。
 - [ ] `+ vite.android.config.ts`：以 Vite 构建 `src` 渲染层到 `out-android/`（或项目约定的 `webDir`）；配置 `@`、`@shared` 别名；生产 sourcemap 关闭；Worker 构建选项；WASM 资源处理。
 - [ ] `+ scripts/prepare-android-assets.mjs`：打包前抽取 bank.db、audio、asr、汉字子集、sql-wasm、图标资源；校验文件完整性；生成 `audio-index.json`。
 - [ ] `+ scripts/run-gradle.mjs`（或 npm 脚本）：跨平台调用 `./gradlew` / `gradlew.bat`，统一构建 debug/release。

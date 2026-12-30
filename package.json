@@ -1,8 +1,8 @@
 {
   "name": "monarch-study",
-  "productName": "正贤学习平台",
+  "productName": "Monarch学习平台",
   "version": "1.0.0",
-  "description": "正贤学习平台 · 1-6 年级语文数学英语练习与考试",
+  "description": "Monarch学习平台 · 1-6 年级语文数学英语练习与考试",
   "homepage": "https://github.com/dingbin1992/monarch-study",
   "repository": {
     "type": "git",

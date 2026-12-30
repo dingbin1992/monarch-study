@@ -4,7 +4,7 @@
       <header class="panel-head">
         <div class="brand">
           <div class="seal">
-            <img src="@/assets/logo.png" alt="正贤学习平台">
+            <img src="@/assets/logo.png" alt="Monarch学习平台">
           </div>
           <div class="brand-text">
             <strong>{{ t.common.appName }}</strong>
