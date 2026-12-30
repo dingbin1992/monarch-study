@@ -1,7 +1,3 @@
-<p align="center">
-  <img src="docs/images/banner.png" alt="学习平台" width="100%" />
-</p>
-
 <h1 align="center">学习平台</h1>
 
 <p align="center">
