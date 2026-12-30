@@ -1,0 +1,12 @@
+/*
+ * 全局字体：MiSans Semibold。
+ * 字体文件只包含 Semibold 一个字重，这里声明完整字重区间，让标题、正文和数字
+ * 都直接使用这份字形，避免浏览器对 600 字重的标题再次合成加粗。
+ */
+@font-face {
+  font-family: 'MiSans';
+  src: url('../assets/MiSans-Semibold.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}

@@ -1,0 +1,81 @@
+appId: com.zhengxian.study
+productName: 正贤学习平台
+copyright: Copyright © 2026 正贤学习平台
+
+directories:
+  output: dist
+  buildResources: build
+
+files:
+  - out/**/*
+  - package.json
+
+npmRebuild: true
+
+# better-sqlite3、sherpa-onnx 都带原生二进制，必须解包后才能被加载。
+# 通配符同时覆盖 sherpa-onnx 在各平台下的可选依赖包（如 sherpa-onnx-darwin-arm64）。
+asarUnpack:
+  - '**/node_modules/better-sqlite3/**'
+  - '**/node_modules/sherpa-onnx-*/**'
+
+extraResources:
+  - from: build/bank.db
+    to: bank.db
+  - from: build/icon.png
+    to: icon.png
+  - from: build/asr
+    to: asr
+  - from: build/audio
+    to: audio
+
+# ---------------------------------------------------------------------------
+# Windows：NSIS 安装包 + zip 免安装便携版（x64）
+# ---------------------------------------------------------------------------
+win:
+  icon: build/icon.ico
+  artifactName: '${productName}-${version}-win-portable-${arch}.${ext}'
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: zip
+      arch:
+        - x64
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  shortcutName: 正贤学习平台
+  artifactName: '${productName}-${version}-win-setup-${arch}.${ext}'
+
+# ---------------------------------------------------------------------------
+# macOS：DMG 安装镜像 + zip
+# 不写死 arch：在 Intel Mac 上构建 x64，在 Apple Silicon 上构建 arm64
+# ---------------------------------------------------------------------------
+mac:
+  icon: build/icon.icns
+  category: public.app-category.education
+  artifactName: '${productName}-${version}-mac-${arch}.${ext}'
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
+  extendInfo:
+    NSMicrophoneUsageDescription: 用于英语听说跟读与录音评分
+  target:
+    - dmg
+    - zip
+
+# ---------------------------------------------------------------------------
+# Linux：AppImage + deb（默认构建当前机器架构）
+# ---------------------------------------------------------------------------
+linux:
+  icon: build/icons
+  executableName: monarch-study
+  category: Education
+  maintainer: 正贤学习平台
+  synopsis: 面向小学 1-6 年级的本地离线学习平台
+  artifactName: '${productName}-${version}-linux-${arch}.${ext}'
+  target:
+    - AppImage
+    - deb
