@@ -23,6 +23,11 @@
   --p-primary-950: #000000;
 }
 
+html.platform-android {
+  --titlebar-height: 44px;
+  --icon-size: 16px;
+}
+
 [data-theme='light'] {
   --bg: #f6f6f7;
   --bg-sunken: #ededf0;

@@ -1,9 +1,19 @@
 <template>
-  <header class="titlebar drag-region">
+  <header class="titlebar drag-region" :class="{ 'is-android': android }">
+    <button
+      v-if="android"
+      class="icon nav-toggle no-drag"
+      title="打开导航"
+      aria-label="打开导航"
+      @click="ui.toggleNav()"
+    >
+      <i class="pi pi-bars" />
+    </button>
+    <span v-if="android" class="mobile-title no-drag">{{ t.common.appName }}</span>
     <div class="drag-area" />
 
     <div class="controls no-drag">
-      <div class="accents">
+      <div v-if="!android" class="accents">
         <button
           v-for="option in ACCENT_OPTIONS"
           :key="option.key"
@@ -18,7 +28,7 @@
       <button class="icon" :title="theme.isDark ? '切换浅色' : '切换深色'" @click="theme.toggleMode">
         <i :class="theme.isDark ? 'pi pi-sun' : 'pi pi-moon'" />
       </button>
-      <div class="window-controls">
+      <div v-if="!android" class="window-controls">
         <button class="icon" title="最小化" @click="onMinimize">
           <i class="pi pi-window-minimize" />
         </button>
@@ -36,8 +46,13 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useThemeStore, ACCENT_OPTIONS } from '@/stores/theme.store'
+import { useUiStore } from '@/stores/ui.store'
+import { isAndroidRuntime } from '@/platform/runtime'
+import { t } from '@/i18n'
 
 const theme = useThemeStore()
+const ui = useUiStore()
+const android = isAndroidRuntime()
 const isMaximized = ref(false)
 
 let unsubMaximize: (() => void) | null = null
@@ -82,6 +97,33 @@ function onClose(): void {
 .drag-area {
   flex: 1;
   height: 100%;
+}
+
+.mobile-title {
+  flex: 1;
+  min-width: 0;
+  padding-left: 4px;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.titlebar.is-android .icon {
+  width: 40px;
+  height: 40px;
+}
+
+.titlebar.is-android .window-controls {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .titlebar.is-android .nav-toggle {
+    display: none;
+  }
 }
 
 .controls {

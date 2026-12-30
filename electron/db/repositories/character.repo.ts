@@ -1,6 +1,3 @@
-import { app } from 'electron'
-import { existsSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import cnchar from 'cnchar'
 import radical from 'cnchar-radical'
 import order from 'cnchar-order'
@@ -13,6 +10,7 @@ import info from 'cnchar-info'
 import input from 'cnchar-input'
 import explain from 'cnchar-explain'
 import { getDb } from '../connection'
+import { readAssetText } from '../../asset-source'
 import { strokeGlyphOf } from '../generators/chinese/stroke-glyph'
 import type {
   CharacterCode,
@@ -184,9 +182,7 @@ export async function explainWord(word: string): Promise<string | null> {
   }
 }
 
-export function readStrokeData(char: string): string | null {
+export async function readStrokeData(char: string): Promise<string | null> {
   if (!char || [...char].length !== 1) return null
-  const file = join(app.getAppPath(), 'node_modules', 'hanzi-writer-data', `${char}.json`)
-  if (!existsSync(file)) return null
-  return readFileSync(file, 'utf8')
+  return readAssetText(`hanzi/${char}.json`)
 }

@@ -11,10 +11,15 @@
       />
       <span class="count">{{ questions.length }} 题</span>
       <Button label="模板" size="small" text @click="openTemplates" />
-      <Button label="多套" size="small" text @click="batchOpen = true" />
+      <Button v-if="!android" label="多套" size="small" text @click="batchOpen = true" />
       <Button label="预览" size="small" outlined :loading="busy" @click="run('preview')" />
-      <Button label="保存 PDF" size="small" :loading="busy" @click="run('save')" />
-      <Button label="直接打印" size="small" outlined :loading="busy" @click="run('print')" />
+      <Button
+        :label="android ? '打印 / 存为 PDF' : '保存 PDF'"
+        size="small"
+        :loading="busy"
+        @click="run('save')"
+      />
+      <Button v-if="!android" label="直接打印" size="small" outlined :loading="busy" @click="run('print')" />
     </header>
 
     <p v-if="message" class="editor-message" :class="{ 'is-error': isError }">{{ message }}</p>
@@ -355,6 +360,7 @@ import InputNumber from 'primevue/inputnumber'
 import Checkbox from 'primevue/checkbox'
 import { contentApi, printApi, printTemplateApi, questionApi } from '@/api'
 import { useAuthStore } from '@/stores/auth.store'
+import { isAndroidRuntime } from '@/platform/runtime'
 import { GRADE_LABEL, QUESTION_TYPE_LABELS, TYPES_BY_SUBJECT, ALL_TYPES } from '@shared/constants'
 import { QUESTION_PARAMS, defaultParams, type ParamField } from '@shared/question-params'
 import {
@@ -389,6 +395,7 @@ const BANK_PAGE_SIZE = 20
 
 const route = useRoute()
 const router = useRouter()
+const android = isAndroidRuntime()
 const auth = useAuthStore()
 
 const subjectId = ref(Number(route.query.subjectId) || 0)
@@ -936,6 +943,18 @@ async function run(action: 'preview' | 'save' | 'print'): Promise<void> {
     options: options.value
   }
   try {
+    if (android) {
+      const result = await printApi.preview(request)
+      await router.push({
+        name: 'print',
+        query: {
+          token: result.token,
+          preview: '1',
+          ...(action === 'preview' ? {} : { autoprint: '1' })
+        }
+      })
+      return
+    }
     if (action === 'preview') {
       await printApi.preview(request)
       return

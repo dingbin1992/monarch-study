@@ -26,8 +26,14 @@
         <Button label="取消" text size="small" @click="store.close()" />
         <span class="grow" />
         <Button label="预览" severity="secondary" outlined size="small" :loading="busy" @click="preview" />
-        <Button label="保存 PDF" size="small" :loading="busy" @click="save" />
-        <Button label="直接打印" size="small" outlined :loading="busy" @click="print" />
+        <Button v-if="!android" label="保存 PDF" size="small" :loading="busy" @click="save" />
+        <Button
+          :label="android ? '打印 / 存为 PDF' : '直接打印'"
+          size="small"
+          outlined
+          :loading="busy"
+          @click="print"
+        />
       </div>
     </template>
   </Dialog>
@@ -35,12 +41,14 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import Dialog from 'primevue/dialog'
 import Button from 'primevue/button'
 import { printApi } from '@/api'
 import { useAuthStore } from '@/stores/auth.store'
 import { usePrintStore } from '@/stores/print.store'
 import { defaultPrintOptions, type PrintOptions, type PrintRequest } from '@shared/print'
+import { isAndroidRuntime } from '@/platform/runtime'
 import PrintOptionsForm from './PrintOptionsForm.vue'
 
 type HanziGrid = 'tian' | 'mi' | 'huigong' | 'pinyin-tian'
@@ -48,6 +56,8 @@ type EnglishMode = 'word' | 'sentence' | 'dictation'
 
 const store = usePrintStore()
 const auth = useAuthStore()
+const router = useRouter()
+const android = isAndroidRuntime()
 
 const options = ref<PrintOptions>(defaultPrintOptions())
 const hanziGrid = ref<HanziGrid>('tian')
@@ -112,6 +122,20 @@ async function run(action: 'preview' | 'save' | 'print'): Promise<void> {
   message.value = ''
   isError.value = false
   try {
+    if (android) {
+      // Android：所有动作先生成打印任务，再进入页面内预览；保存/打印由系统打印界面决定
+      const result = await printApi.preview(request)
+      store.close()
+      await router.push({
+        name: 'print',
+        query: {
+          token: result.token,
+          preview: '1',
+          ...(action === 'preview' ? {} : { autoprint: '1' })
+        }
+      })
+      return
+    }
     if (action === 'preview') {
       await printApi.preview(request)
       store.close()

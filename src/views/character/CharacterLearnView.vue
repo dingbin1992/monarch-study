@@ -297,6 +297,7 @@ import HanziWriter from 'hanzi-writer'
 import { characterApi } from '@/api'
 import { useAuthStore } from '@/stores/auth.store'
 import { useSpeech, type SpeechProvider } from '@/speech/useSpeech'
+import { isAndroidRuntime } from '@/platform/runtime'
 import { t } from '@/i18n'
 import { GRADE_LABEL } from '@shared/constants'
 import type { CharacterDetail, CharacterSummary } from '@shared/types'
@@ -328,10 +329,12 @@ const gradeOptions = [1, 2, 3, 4, 5, 6].map((value) => ({
   value
 }))
 
-const voiceOptions = [
-  { label: t.common.speech.system, value: 'system' },
-  { label: t.common.speech.edge, value: 'edge' }
-]
+const voiceOptions = isAndroidRuntime()
+  ? [{ label: t.common.speech.system, value: 'system' }]
+  : [
+      { label: t.common.speech.system, value: 'system' },
+      { label: t.common.speech.edge, value: 'edge' }
+    ]
 
 function onProviderChange(value: SpeechProvider): void {
   setProvider(value)

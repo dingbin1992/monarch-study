@@ -1,5 +1,5 @@
 <template>
-  <aside class="rail">
+  <aside class="rail" :class="{ open: ui.mobileNavOpen }">
     <div class="brand">
       <div class="seal">
         <img src="@/assets/logo.png" alt="学习平台">
@@ -19,6 +19,7 @@
           :to="item.to"
           class="nav-item"
           :class="{ active: isActive(item.to) }"
+          @click="ui.closeNav()"
         >
           <i :class="item.icon" />
           <span>{{ item.label }}</span>
@@ -36,11 +37,11 @@
           <strong>{{ auth.currentUser?.name ?? '—' }}</strong>
           <small>{{ gradeLabel }}</small>
         </div>
-        <button class="switch" :title="t.auth.switchUser" @click="emit('switch-user')">
+        <button class="switch" :title="t.auth.switchUser" @click="onSwitchUser">
           <i class="pi pi-sign-out" />
         </button>
       </div>
-      <p class="shortcut">{{ t.nav.hint }}</p>
+      <p v-if="!android" class="shortcut">{{ t.nav.hint }}</p>
     </div>
   </aside>
 </template>
@@ -51,13 +52,22 @@ import { useRoute } from 'vue-router'
 import { RouterLink } from 'vue-router'
 import { wrongApi } from '@/api'
 import { useAuthStore } from '@/stores/auth.store'
+import { useUiStore } from '@/stores/ui.store'
+import { isAndroidRuntime } from '@/platform/runtime'
 import { t } from '@/i18n'
 
 const emit = defineEmits<{ (event: 'switch-user'): void }>()
 
 const route = useRoute()
 const auth = useAuthStore()
+const ui = useUiStore()
+const android = isAndroidRuntime()
 const wrongCount = ref(0)
+
+function onSwitchUser(): void {
+  ui.closeNav()
+  emit('switch-user')
+}
 
 const groups = computed(() => [
   {
@@ -290,5 +300,37 @@ onMounted(refreshWrongCount)
   font-size: 10.5px;
   line-height: 1.6;
   color: var(--ink-faint);
+}
+
+@media (max-width: 899px) {
+  .rail {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 950;
+    width: min(84vw, 300px);
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    transform: translateX(-100%);
+    transition: transform 0.18s ease;
+    box-shadow: 18px 0 40px rgba(0, 0, 0, 0.18);
+    overflow-y: auto;
+  }
+
+  .rail.open {
+    transform: translateX(0);
+  }
+
+  .nav-item {
+    min-height: 46px;
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+
+  .switch {
+    width: 40px;
+    height: 40px;
+  }
 }
 </style>

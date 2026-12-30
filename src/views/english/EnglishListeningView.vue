@@ -147,7 +147,7 @@
                 v-if="recordState !== 'recording'"
                 icon="pi pi-microphone"
                 size="small"
-                :disabled="starting || asrBusy || !asrChecked"
+                :disabled="starting || asrBusy || !asrChecked || !recordSupported"
                 :label="starting ? t.english.starting : recordState === 'ready' ? t.english.retryRecord : t.english.startRecord"
                 @click="startRecording"
               />
@@ -170,6 +170,9 @@
             </div>
 
             <div v-if="recordState === 'recording'" class="speaking-note">{{ t.english.recordingWithTime(recordSeconds) }}</div>
+            <div v-else-if="asrChecked && !recordSupported" class="speaking-note bad">
+              {{ t.english.noRecognition }}
+            </div>
             <div v-else-if="asrBusy" class="speaking-note">{{ t.english.asrAnalyzing }}</div>
             <div v-else-if="recordError" class="speaking-note bad">{{ recordError }}</div>
             <div v-else-if="transcript" class="speaking-note">
@@ -239,6 +242,7 @@ import SelectButton from 'primevue/selectbutton'
 import { englishApi, asrApi } from '@/api'
 import { useAuthStore } from '@/stores/auth.store'
 import { useSpeech, type SpeechProvider } from '@/speech/useSpeech'
+import { isAndroidRuntime } from '@/platform/runtime'
 import { t } from '@/i18n'
 import { GRADE_LABEL } from '@shared/constants'
 import type { EnglishWord } from '@shared/types'
@@ -325,14 +329,21 @@ const gradeOptions = [1, 2, 3, 4, 5, 6].map((value) => ({
   value
 }))
 
-const voiceOptions = [
-  { label: t.common.speech.system, value: 'system' },
-  { label: t.common.speech.edge, value: 'edge' }
-]
+const voiceOptions = isAndroidRuntime()
+  ? [{ label: t.common.speech.system, value: 'system' }]
+  : [
+      { label: t.common.speech.system, value: 'system' },
+      { label: t.common.speech.edge, value: 'edge' }
+    ]
 
 const hasSentences = computed(() => words.value.some((word) => word.sentence && word.sentenceZh))
 const systemHasEnglish = computed(() =>
-  systemVoices.value.some((voice) => voice.lang.replace('_', '-').startsWith('en'))
+  isAndroidRuntime()
+    ? true
+    : systemVoices.value.some((voice) => voice.lang.replace('_', '-').startsWith('en'))
+)
+const recordSupported = computed(
+  () => asrAvailable.value || (!isAndroidRuntime() && Boolean(recognitionCtor()))
 )
 const modeOptions = computed(() => {
   const options = [

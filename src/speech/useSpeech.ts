@@ -1,5 +1,7 @@
 import { ref } from 'vue'
 import { speechApi } from '@/api'
+import { isAndroidRuntime } from '@/platform/runtime'
+import { speakAndroidTts, stopAndroidTts } from '@/platform/android/tts'
 
 export type SpeechProvider = 'system' | 'edge'
 export type SpeechEngine = SpeechProvider | 'bundled'
@@ -22,6 +24,7 @@ interface CachedAudio {
 
 const audioCache = new Map<string, CachedAudio>()
 const AUDIO_CACHE_LIMIT = 300
+const android = isAndroidRuntime()
 
 let player: HTMLAudioElement | null = null
 let token = 0
@@ -51,12 +54,12 @@ function cacheAudio(key: string, entry: CachedAudio): void {
 }
 
 function loadSystemVoices(): void {
-  if (!('speechSynthesis' in window)) return
+  if (android || !('speechSynthesis' in window)) return
   systemVoices.value = window.speechSynthesis.getVoices()
   if (systemVoices.value.length > 0) voicesLoaded.value = true
 }
 
-if ('speechSynthesis' in window) {
+if (!android && 'speechSynthesis' in window) {
   loadSystemVoices()
   window.speechSynthesis.addEventListener('voiceschanged', loadSystemVoices)
 }
@@ -71,6 +74,8 @@ function setProvider(next: SpeechProvider): void {
 }
 
 function hasVoiceFor(lang: SpeechLang): boolean {
+  // Android 使用原生 TTS，不暴露 speechSynthesis 音色列表，按系统可用处理
+  if (android) return true
   return systemVoices.value.some((voice) => voice.lang.replace('_', '-').startsWith(lang))
 }
 
@@ -82,7 +87,7 @@ function pickVoice(lang: SpeechLang): SpeechSynthesisVoice | null {
 }
 
 function waitForVoices(): Promise<void> {
-  if (!('speechSynthesis' in window)) return Promise.resolve()
+  if (android || !('speechSynthesis' in window)) return Promise.resolve()
   if (systemVoices.value.length > 0) return Promise.resolve()
   return new Promise((resolve) => {
     const timer = window.setTimeout(() => {
@@ -105,13 +110,14 @@ function stop(): void {
     player.pause()
     player = null
   }
-  if ('speechSynthesis' in window) window.speechSynthesis.cancel()
+  if (android) void stopAndroidTts()
+  else if ('speechSynthesis' in window) window.speechSynthesis.cancel()
   speaking.value = false
   loading.value = false
 }
 
 async function speakSystem(text: string, lang: SpeechLang, current: number): Promise<void> {
-  if (!('speechSynthesis' in window)) return
+  if (android || !('speechSynthesis' in window)) return
   speaking.value = true
   await waitForVoices()
   if (current !== token) return
@@ -131,6 +137,58 @@ async function speakSystem(text: string, lang: SpeechLang, current: number): Pro
 }
 
 /**
+ * Android 朗读：英文优先播放随包离线音频，未命中时回退原生 TTS；
+ * 中文/其他内容直接走原生 TTS。WebView 的 speechSynthesis 不可靠，不使用。
+ */
+async function speakAndroid(text: string, lang: SpeechLang, current: number): Promise<void> {
+  if (lang === 'en-US') {
+    try {
+      loading.value = true
+      const cacheKey = `android|${lang}|${text}`
+      let cached = audioCache.get(cacheKey)
+      if (!cached) {
+        const result = await speechApi.synthesize(text, lang)
+        if (current !== token) return
+        cached = { url: toBlobUrl(result.audio, result.mime), source: result.source }
+        cacheAudio(cacheKey, cached)
+      }
+      if (current !== token) return
+      loading.value = false
+      const audio = new Audio(cached.url)
+      player = audio
+      speaking.value = true
+      lastEngine.value = cached.source
+      audio.onended = () => {
+        speaking.value = false
+        if (player === audio) player = null
+      }
+      audio.onerror = () => {
+        speaking.value = false
+      }
+      await audio.play()
+      return
+    } catch (error) {
+      if (current !== token) return
+      loading.value = false
+      console.warn('[speech] Android 离线音频不可用，回退系统 TTS', error)
+    }
+  }
+
+  if (current !== token) return
+  speaking.value = true
+  lastEngine.value = 'system'
+  try {
+    await speakAndroidTts(text, lang, lang === 'zh-CN' ? 0.85 : 0.9)
+  } catch (error) {
+    if (current === token) {
+      lastError.value = error instanceof Error ? error.message : '系统语音不可用'
+    }
+  } finally {
+    if (current === token) speaking.value = false
+  }
+}
+
+/**
  * 统一朗读入口：按用户选择的引擎发声。
  * Edge 优先读取随包的内置音频，断网时也能播放；合成失败时回退到系统语音并记录原因。
  */
@@ -140,6 +198,11 @@ async function speak(text: string, lang: SpeechLang = 'zh-CN'): Promise<void> {
   stop()
   const current = token
   lastError.value = ''
+
+  if (android) {
+    await speakAndroid(content, lang, current)
+    return
+  }
 
   if (provider.value === 'system') await waitForVoices()
   if (current !== token) return

@@ -164,6 +164,8 @@ import Button from 'primevue/button'
 import Tag from 'primevue/tag'
 import { useToast } from 'primevue/usetoast'
 import { importApi } from '@/api'
+import { isAndroidRuntime } from '@/platform/runtime'
+import { shareTextFileAndroid } from '@/platform/android/files'
 import { t } from '@/i18n'
 import type { ImportPreview, ImportResult } from '@shared/types'
 
@@ -264,8 +266,22 @@ function formatCell(value: unknown): string {
   return String(value)
 }
 
-function downloadTemplate(): void {
-  const blob = new Blob(['\ufeff' + t.admin.templateContent], { type: 'text/csv;charset=utf-8' })
+async function downloadTemplate(): Promise<void> {
+  const content = '\ufeff' + t.admin.templateContent
+  if (isAndroidRuntime()) {
+    try {
+      await shareTextFileAndroid(t.admin.templateFileName, content)
+    } catch (error) {
+      toast.add({
+        severity: 'error',
+        summary: '导出失败',
+        detail: error instanceof Error ? error.message : '无法导出 CSV 模板',
+        life: 3000
+      })
+    }
+    return
+  }
+  const blob = new Blob([content], { type: 'text/csv;charset=utf-8' })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url

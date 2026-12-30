@@ -3,8 +3,13 @@
     <div v-if="preview" class="preview-toolbar">
       <strong>打印预览</strong>
       <span class="grow">{{ doc ? `${doc.title} · ${doc.meta.questionCount} 题` : '' }}</span>
-      <Button label="保存 PDF" size="small" :loading="busy" @click="save" />
-      <Button label="关闭" size="small" text @click="close" />
+      <Button
+        :label="android ? '打印 / 存为 PDF' : '保存 PDF'"
+        size="small"
+        :loading="busy"
+        @click="save"
+      />
+      <Button :label="android ? '返回' : '关闭'" size="small" text @click="close" />
     </div>
     <p v-if="preview && message" class="preview-message" :class="{ 'is-error': isError }">
       {{ message }}
@@ -29,19 +34,23 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import Button from 'primevue/button'
 import * as pdfjsLib from 'pdfjs-dist'
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import { printApi } from '@/api'
+import { isAndroidRuntime } from '@/platform/runtime'
 import { PAPER_SIZES, type PrintDocument } from '@shared/print'
 import PrintPaper from './PrintPaper.vue'
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl
 
 const route = useRoute()
+const router = useRouter()
+const android = isAndroidRuntime()
 const token = typeof route.query.token === 'string' ? route.query.token : ''
 const preview = route.query.preview === '1'
+const autoPrint = route.query.autoprint === '1'
 
 const doc = ref<PrintDocument | null>(null)
 const loading = ref(true)
@@ -97,7 +106,7 @@ function base64ToBytes(value: string): Uint8Array {
 }
 
 async function loadPdfPreview(): Promise<void> {
-  if (!preview) return
+  if (!preview || android) return
   pdfLoading.value = true
   try {
     const payload = await printApi.previewPdf(token)
@@ -135,7 +144,11 @@ async function save(): Promise<void> {
   message.value = ''
   try {
     const result = await printApi.saveJob(token)
-    if (!result.canceled) message.value = `已保存：${result.path ?? ''}`
+    if (!result.canceled) {
+      message.value = android
+        ? '已调起系统打印，可在系统界面选择“另存为 PDF”'
+        : `已保存：${result.path ?? ''}`
+    }
   } catch (cause) {
     notifyError(cause)
   } finally {
@@ -144,6 +157,11 @@ async function save(): Promise<void> {
 }
 
 function close(): void {
+  if (android) {
+    if (window.history.length > 1) router.back()
+    else router.replace('/home')
+    return
+  }
   window.close()
 }
 
@@ -167,7 +185,11 @@ onMounted(async () => {
       requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
     })
     await printApi.ready(token)
-    void loadPdfPreview()
+    if (android) {
+      if (autoPrint) window.setTimeout(() => void save(), 250)
+    } else {
+      void loadPdfPreview()
+    }
   } catch (cause) {
     loading.value = false
     error.value = cause instanceof Error ? cause.message : '打印页面加载失败'

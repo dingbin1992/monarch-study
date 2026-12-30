@@ -226,3 +226,118 @@ main.content:has(.english-page) {
   outline: none !important;
   box-shadow: none !important;
 }
+
+/* ---------------------------------------------------------------------------
+ * Android / 触屏适配（桌面端 html 不带 platform-android，不受影响）
+ * ------------------------------------------------------------------------- */
+html.platform-android .editor-root {
+  height: 100dvh;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (pointer: coarse) {
+  html.platform-android .p-button {
+    min-height: 40px;
+  }
+
+  html.platform-android .p-inputtext,
+  html.platform-android .p-select,
+  html.platform-android .p-inputnumber-input {
+    min-height: 40px;
+  }
+
+  html.platform-android .p-checkbox-box {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+@media (max-width: 899px) {
+  html.platform-android .page {
+    padding: 14px 12px 24px;
+  }
+
+  html.platform-android .page-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  html.platform-android .page-head .head-actions {
+    flex-wrap: wrap;
+  }
+
+  html.platform-android .p-dialog {
+    max-width: calc(100vw - 20px) !important;
+  }
+
+  html.platform-android .p-dialog .p-dialog-content {
+    max-height: 70vh;
+  }
+
+  html.platform-android .p-toast {
+    max-width: calc(100vw - 24px) !important;
+  }
+
+  html.platform-android .editor-root {
+    overflow-y: auto;
+  }
+
+  html.platform-android .editor-bar {
+    flex-wrap: wrap;
+    padding: 8px 10px;
+  }
+
+  html.platform-android .title-input {
+    width: auto;
+    flex: 1 1 160px;
+    min-width: 140px;
+  }
+
+  html.platform-android .editor-body {
+    flex-direction: column;
+  }
+
+  html.platform-android .preview-pane {
+    flex: none;
+    overflow: visible;
+    padding: 12px;
+  }
+
+  html.platform-android .side-pane {
+    width: 100%;
+    flex: none;
+    border-left: none;
+    border-top: 1px solid #d8dfe8;
+  }
+}
+
+@media (max-width: 720px) {
+  html.platform-android .page {
+    padding: 12px 10px 24px;
+  }
+
+  html.platform-android .view-host [class$='-grid'],
+  html.platform-android .view-host [class*='-grid '] {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  html.platform-android .view-host [class$='-grid'] > *,
+  html.platform-android .view-host [class*='-grid '] > * {
+    grid-column: auto !important;
+  }
+
+  html.platform-android .view-host .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px;
+  }
+
+  html.platform-android .paper-card {
+    padding: 14px 12px;
+  }
+
+  html.platform-android .p-dialog .dialog-footer {
+    flex-wrap: wrap;
+  }
+}

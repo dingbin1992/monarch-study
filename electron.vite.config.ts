@@ -25,10 +25,15 @@ export default defineConfig({
   renderer: {
     root: '.',
     resolve: {
-      alias: {
-        '@': resolve('src'),
-        '@shared': resolve('shared')
-      }
+      alias: [
+        // 桌面端不打包 Android 数据 Worker，避免把 sql.js/Node 业务层拉进渲染层
+        {
+          find: /^\.\/worker-client$/,
+          replacement: resolve('src/platform/android/worker-client.desktop-stub.ts')
+        },
+        { find: '@', replacement: resolve('src') },
+        { find: '@shared', replacement: resolve('shared') }
+      ]
     },
     build: {
       rollupOptions: {

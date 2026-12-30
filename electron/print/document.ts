@@ -1,8 +1,6 @@
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { app } from 'electron'
 import cnchar from 'cnchar'
 import words from 'cnchar-words'
+import { readAssetText } from '../asset-source'
 import { getDb } from '../db/connection'
 import { generateCustomQuestions, generateOralQuestions } from '../db/generators/custom'
 import { getPracticeSession } from '../db/repositories/practice.repo'
@@ -346,18 +344,23 @@ function pinyinOf(char: string): string {
   return String(result[0]).trim().toLowerCase()
 }
 
-/** 读取 hanzi-writer-data 的笔画路径，打包后从 asar 内读取同样有效 */
-function hanziGlyphs(chars: string[]): Record<string, string[]> {
-  const root = join(app.getAppPath(), 'node_modules', 'hanzi-writer-data')
+const glyphCache = new Map<string, string[]>()
+
+/** 读取 hanzi-writer-data 的笔画路径，按需读取并缓存 */
+async function hanziGlyphs(chars: string[]): Promise<Record<string, string[]>> {
   const result: Record<string, string[]> = {}
   for (const char of chars) {
     try {
-      const data = JSON.parse(readFileSync(join(root, `${char}.json`), 'utf8')) as {
-        strokes?: unknown
+      let strokes = glyphCache.get(char)
+      if (!strokes) {
+        const raw = await readAssetText(`hanzi/${char}.json`)
+        if (!raw) continue
+        const data = JSON.parse(raw) as { strokes?: unknown }
+        if (!Array.isArray(data.strokes)) continue
+        strokes = data.strokes.filter((item): item is string => typeof item === 'string')
+        glyphCache.set(char, strokes)
       }
-      if (Array.isArray(data.strokes)) {
-        result[char] = data.strokes.filter((item): item is string => typeof item === 'string')
-      }
+      result[char] = strokes
     } catch {
       // 没有笔画数据时由渲染层回退到楷体
     }
@@ -365,7 +368,7 @@ function hanziGlyphs(chars: string[]): Record<string, string[]> {
   return result
 }
 
-function collectHanzi(source: Extract<PrintSource, { kind: 'hanzi' }>): Collected {
+async function collectHanzi(source: Extract<PrintSource, { kind: 'hanzi' }>): Promise<Collected> {
   const rows = getDb()
     .prepare('SELECT char FROM ref_hanzi WHERE grade = ? ORDER BY char LIMIT ?')
     .all(source.grade, Math.min(60, Math.max(1, source.limit))) as Array<{ char: string }>
@@ -394,7 +397,7 @@ function collectHanzi(source: Extract<PrintSource, { kind: 'hanzi' }>): Collecte
     cellMm,
     cellsPerChar,
     rows: practiceRows,
-    glyphs: hanziGlyphs(chars)
+    glyphs: await hanziGlyphs(chars)
   }
   return {
     title: sheet.title,
@@ -583,7 +586,7 @@ function collectPinyinWord(
   }
 }
 
-function collect(request: PrintRequest): Collected {
+async function collect(request: PrintRequest): Promise<Collected> {
   const names = subjectNames()
   const { source } = request
   if (source.kind === 'practice') {
@@ -607,7 +610,7 @@ function collect(request: PrintRequest): Collected {
   if (source.kind === 'manual') return collectManual(source)
   if (source.kind === 'oral-card') return collectOralCard(source)
   if (source.kind === 'pinyin-word') return collectPinyinWord(source, request.options)
-  if (source.kind === 'hanzi') return collectHanzi(source)
+  if (source.kind === 'hanzi') return await collectHanzi(source)
   return collectEnglish(source)
 }
 
@@ -833,8 +836,8 @@ function buildSections(
   return { sections, answers, totalScore: Math.round(totalScore * 100) / 100 }
 }
 
-export function buildPrintDocument(request: PrintRequest): PrintDocument {
-  const collected = collect(request)
+export async function buildPrintDocument(request: PrintRequest): Promise<PrintDocument> {
+  const collected = await collect(request)
   const options = request.options
 
   if (options.scoreScheme === 'standard' && collected.questions.length > 0) {

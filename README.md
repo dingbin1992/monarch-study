@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  Windows · macOS · Linux · Electron 44 · Vue 3.5 · TypeScript · MIT
+  Windows · macOS · Linux · Android · Electron 44 / Capacitor 9 · Vue 3.5 · TypeScript · MIT
 </p>
 
 <p align="center">
@@ -43,6 +43,18 @@ Windows 安装包见 [Releases](https://github.com/dingbin1992/monarch-study/rel
 - 安装包已内置题库、英语发音库与本地识别模型
 - 首次启动为空白账号列表，请点击「新建账号」创建使用者
 - 默认主题：浅色 + 墨黑，可在右上角切换深浅色与强调色
+
+## Android 版本
+
+Android 端使用 **Capacitor 9** 复用同一套 Vue 3 渲染层与 TypeScript 业务层，业务 IPC 在 Web Worker 内通过 `sql.js` 运行，用户数据持久化到 OPFS（回退 IndexedDB），并适配了 Android 系统 TTS、sherpa-onnx 本地英语识别、系统打印和文件分享。
+
+```powershell
+npm install
+npm run android:build       # 准备题库/音频/笔顺/ASR 模型 + 构建 + cap sync
+npm run android:apk:debug   # 生成 android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+完整构建、签名、架构说明和已知限制见 [docs/android-build.md](docs/android-build.md)。
 
 ## 功能特性
 

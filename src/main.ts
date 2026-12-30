@@ -13,6 +13,7 @@ import App from './App.vue'
 import { router } from './router'
 import { StudyPreset } from './theme/preset'
 import { useThemeStore } from '@/stores/theme.store'
+import { isAndroidRuntime } from '@/platform/runtime'
 
 const app = createApp(App)
 const pinia = createPinia()
@@ -112,4 +113,18 @@ app.use(PrimeVue, {
 app.use(ToastService)
 app.use(ConfirmationService)
 
-app.mount('#app')
+if (isAndroidRuntime()) {
+  void (async () => {
+    const { installAndroidStudyApi } = await import('@/platform/android/study-api')
+    await installAndroidStudyApi()
+    try {
+      const { setupAndroidShell } = await import('@/platform/android/shell')
+      await setupAndroidShell(router)
+    } catch (error) {
+      console.error('[android] 系统壳初始化失败，继续挂载应用：', error)
+    }
+    app.mount('#app')
+  })()
+} else {
+  app.mount('#app')
+}

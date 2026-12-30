@@ -956,6 +956,27 @@ body:has(.print-root) {
   color: #b0432a;
 }
 
+html.platform-android .print-root {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+}
+
+html.platform-android .print-root:has(.preview-toolbar) {
+  padding-top: 0;
+}
+
+html.platform-android .preview-toolbar {
+  flex-wrap: wrap;
+  padding-top: calc(8px + env(safe-area-inset-top, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  -webkit-app-region: no-drag;
+}
+
+html.platform-android .preview-toolbar .grow {
+  min-width: 120px;
+}
+
 @media print {
   html,
   body {
