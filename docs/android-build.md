@@ -78,6 +78,11 @@ npm run android:apk:release
 npm run android:bundle:release
 ```
 
+`android:apk:release` 会把已签名 APK 按标准命名复制到
+`release/<产品名>-v<版本>-release.apk`（例如 `学习平台-v2.0.0-release.apk`），
+并生成同名 `.sha256` 校验文件。Gradle 原始产物仍位于
+`android/app/build/outputs/apk/release/app-release.apk`。
+
 也可以直接执行 Gradle 任务：
 
 ```powershell

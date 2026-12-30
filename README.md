@@ -52,6 +52,7 @@ Android 端使用 **Capacitor 9** 复用同一套 Vue 3 渲染层与 TypeScript 
 npm install
 npm run android:build       # 准备题库/音频/笔顺/ASR 模型 + 构建 + cap sync
 npm run android:apk:debug   # 生成 android/app/build/outputs/apk/debug/app-debug.apk
+npm run android:apk:release # 已签名 APK 输出到 release/学习平台-v<版本>-release.apk
 ```
 
 完整构建、签名、架构说明和已知限制见 [docs/android-build.md](docs/android-build.md)。

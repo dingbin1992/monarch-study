@@ -21,7 +21,7 @@
     "android:build": "npm run android:assets && vite build --config vite.android.config.ts && cap sync android",
     "android:test:worker": "node scripts/run-electron-gui.cjs scripts/check-android-worker.cjs",
     "android:apk:debug": "npm run android:build && node scripts/run-gradle.mjs assembleDebug",
-    "android:apk:release": "npm run android:build && node scripts/run-gradle.mjs assembleRelease",
+    "android:apk:release": "npm run android:build && node scripts/run-gradle.mjs assembleRelease && node scripts/package-android-release.mjs",
     "android:bundle:release": "npm run android:build && node scripts/run-gradle.mjs bundleRelease",
     "seed:build": "esbuild scripts/build-bank.ts --bundle --platform=node --format=cjs --external:better-sqlite3 --external:electron --outfile=.tmp/build-bank.cjs && node scripts/run-electron-node.cjs .tmp/build-bank.cjs",
     "seed:difficulty": "esbuild scripts/reclassify-bank.ts --bundle --platform=node --format=cjs --external:better-sqlite3 --external:electron --outfile=.tmp/reclassify-bank.cjs && node scripts/run-electron-node.cjs .tmp/reclassify-bank.cjs",
